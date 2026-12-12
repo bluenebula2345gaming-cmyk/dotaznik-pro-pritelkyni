@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malý dotazník ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffd6e7, #f5a5c5);
+    color: #71364e;
+}
+
+.container {
+    width: 100%;
+    max-width: 520px;
+    background: white;
+    padding: 35px 25px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 40px #a84c7650;
+}
+
+.heart {
+    font-size: 70px;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { transform: scale(1.15); }
+}
+
+h1 {
+    color: #e45b91;
+}
+
+p {
+    color: #a36a83;
+    line-height: 1.6;
+}
+
+button {
+    border: none;
+    border-radius: 13px;
+    padding: 15px 22px;
+    background: #e879a5;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #d84e85;
+    transform: scale(1.03);
+}
+
+.progress {
+    height: 9px;
+    background: #ffe2ed;
+    border-radius: 20px;
+    margin: 25px 0;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: #e879a5;
+    transition: .3s;
+}
+
+.question {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 25px 0;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #f5c5d8;
+    border-radius: 13px;
+    font-size: 16px;
+    outline: none;
+    font-family: Arial, sans-serif;
+    background: #fffafd;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+input:focus, textarea:focus {
+    border-color: #e879a5;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.buttons button {
+    flex: 1;
+}
+
+.back {
+    background: #e7b5ca;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.footer {
+    margin-top: 25px;
+    color: #c27b99;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ÚVOD -->
+
+<div id="welcome">
+    <div class="heart">❤️</div>
+
+    <h1>Malý dotazník pro tebe</h1>
+
+    <p>
+        Připravil jsem si pro tebe několik otázek.
+        Chci se o tobě dozvědět ještě víc. 💗
+    </p>
+
+    <button onclick="start()">Začít dotazník 💕</button>
+</div>
+
+<!-- DOTAZNÍK -->
+
+<div id="quiz" class="hidden">
+
+    <div class="heart" style="font-size:45px">💗</div>
+
+    <p id="number"></p>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <input id="answer" placeholder="Napiš odpověď...">
+
+    <textarea id="longAnswer"
+    class="hidden"
+    placeholder="Napiš svoji odpověď..."></textarea>
+
+    <div class="buttons">
+        <button class="back" onclick="previous()">Zpět</button>
+        <button id="next" onclick="next()">Další ❤️</button>
+    </div>
+
+</div>
+
+<!-- ZÁVĚR -->
+
+<div id="finish" class="hidden">
+
+    <div class="heart">💖</div>
+
+    <h1>Děkuju!</h1>
+
+    <p>
+        Děkuju za vyplnění dotazníku!
+        <br>
+        Mám tě moc rád. ❤️
+    </p>
+
+</div>
+
+<div class="footer">
+    Vyrobeno s láskou ❤️
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+    {text:"Jak by vypadal tvůj dokonalý den? ☀️",long:true},
+    {text:"Jaké je tvoje oblíbené jídlo? 🍕"},
+    {text:"Jaká je tvoje oblíbená barva? 🎨"},
+    {text:"Jaká je tvoje nejoblíbenější věc? 🧸"},
+    {text:"Jaký je tvůj oblíbený film nebo seriál? 🎬"},
+    {text:"Jaká je tvoje oblíbená písnička? 🎵"},
+    {text:"Kam by ses chtěla někdy podívat? 🌍"},
+    {text:"Co tě vždycky dokáže rozesmát? 😂"},
+    {text:"Co máš na mně nejraději? ❤️",long:true},
+    {text:"Chceš mi ještě něco říct? 💌",long:true}
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill("");
+
+function start() {
+    document.getElementById("welcome").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = questions[current];
+
+    document.getElementById("number").textContent =
+        `Otázka ${current+1} z ${questions.length}`;
+
+    document.getElementById("question").textContent = q.text;
+
+    document.getElementById("bar").style.width =
+        ((current+1)/questions.length*100)+"%";
+
+    const input = document.getElementById("answer");
+    const area = document.getElementById("longAnswer");
+
+    input.classList.toggle("hidden", !!q.long);
+    area.classList.toggle("hidden", !q.long);
+
+    input.value = q.long ? "" : answers[current];
+    area.value = q.long ? answers[current] : "";
+
+    document.getElementById("next").textContent =
+        current === questions.length-1 ? "Odeslat ❤️" : "Další ❤️";
+}
+
+function save() {
+    const q = questions[current];
+
+    answers[current] = q.long
+        ? document.getElementById("longAnswer").value.trim()
+        : document.getElementById("answer").value.trim();
+}
+
+function next() {
+    save();
+
+    if (!answers[current]) {
+        alert("Nezapomeň prosím odpovědět. ❤️");
+        return;
+    }
+
+    if (current < questions.length-1) {
+        current++;
+        showQuestion();
+    } else {
+        sendAnswers();
+    }
+}
+
+function previous() {
+    save();
+
+    if (current > 0) {
+        current--;
+        showQuestion();
+    }
+}
+
+async function sendAnswers() {
+
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaVnLxja5Gq-CaSO4qSOgZH290lEa-tDqZp3U5P5NHqXS9SYbRI9a8IObGROInLn-RqQ/exec";
+    if (!GOOGLE_SCRIPT_URL) {
+        alert("Dotazník ještě není propojen s ukládáním odpovědí. ❤️");
+        return;
+    }
+
+    const data = {};
+
+    questions.forEach((q,i) => {
+        data[q.text] = answers[i];
+    });
+
+    try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(data)
+        });
+
+        document.getElementById("quiz").classList.add("hidden");
+        document.getElementById("finish").classList.remove("hidden");
+
+    } catch (error) {
+        alert("Odeslání se nezdařilo. Zkus to znovu.");
+    }
+}
+
+</script>
+
+</body>
+</html>
